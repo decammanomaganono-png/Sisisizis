@@ -1,0 +1,102 @@
+local me = game.Players.LocalPlayer
+local root = me.Character and me.Character:FindFirstChild('HumanoidRootPart')
+if root then root.Anchored = true end
+local offset = Vector3.new(0, 0, 0)
+local origin = CFrame.new()
+local tool
+for _,v in ipairs(me:GetDescendants()) do if v.Name == 'SyncAPI' then tool = v.Parent break end end
+if not tool then for _,v in ipairs(game.ReplicatedStorage:GetDescendants()) do if v.Name == 'SyncAPI' then tool = v.Parent break end end end
+if not tool then warn('yo ur not have f3x') return end
+local syncApi = tool:FindFirstChild('SyncAPI')
+local remote = syncApi and syncApi:FindFirstChild('ServerEndpoint')
+if not remote then warn('no server endpoint found') return end
+local function _(args)
+    if not remote then return end
+    if remote:IsA('RemoteEvent') then
+        pcall(remote.FireServer, remote, unpack(args))
+    else
+        task.spawn(pcall, remote.InvokeServer, remote, unpack(args))
+end
+end
+function CreatePart(partType, cf, parent)
+    if not remote then return nil end
+    local worldCF = (origin + offset) * cf
+    local success, part = pcall(function() return remote:InvokeServer('CreatePart', partType, worldCF, parent) end)
+    return success and part or nil
+end
+function MovePart(part, cf) if not part then return end local worldCF = (origin + offset) * cf _({'SyncMove', {{['Part'] = part, ['CFrame'] = worldCF}}}) end
+function Resize(part, size, cf) if not part then return end local worldCF = (origin + offset) * cf _({'SyncResize', {{['Part'] = part, ['CFrame'] = worldCF, ['Size'] = size}}}) end
+function SetTrans(part, int) if not part then return end _({'SyncMaterial', {{['Part'] = part, ['Transparency'] = int}}}) end
+function Setmate(part, int) if not part then return end _({'SyncMaterial', {{['Part'] = part, ['Material'] = int}}}) end
+function Color(part, color) if not part then return end _({'SyncColor', {{['Part'] = part, ['Color'] = color, ['UnionColoring'] = false}}}) end
+function SetAnchor(boolean, part) if not part then return end _({'SyncAnchor', {{['Part'] = part, ['Anchored'] = boolean}}}) end
+function SetCollision(part, boolean) if not part then return end _({'SyncCollision', {{['Part'] = part, ['CanCollide'] = boolean}}}) end
+function AddMesh(part) if not part then return end _({'CreateMeshes', {{['Part'] = part}}}) end
+function SetMesh(part, meshid) if not part then return end _({'SyncMesh', {{['Part'] = part, ['MeshId'] = 'rbxassetid://' .. meshid}}}) end
+function SpawnDecal(part, side) if not part then return end _({'CreateTextures', {{['Part'] = part, ['Face'] = side, ['TextureType'] = 'Decal'}}}) end
+function AddDecal(part, asset, side) if not part then return end _({'SyncTexture', {{['Part'] = part, ['Face'] = side, ['TextureType'] = 'Decal', ['Texture'] = 'rbxassetid://' .. asset}}}) end
+function MeshResize(part, size) if not part then return end _({'SyncMesh', {{['Part'] = part, ['Scale'] = size}}}) end
+function SetName(part, stringg) if not part then return end _({'SetName', {part}, stringg}) end
+function vect(part, of) if not part then return end _({'SyncMesh', {{['Part'] = part, ['Offset'] = of}}}) end
+function reflect(part, int) if not part then return end _({'SyncMaterial', {{['Part'] = part, ['Reflectance'] = int}}}) end
+function SetMeshtype(part, type) if not part then return end _({'SyncMesh', {{['Part'] = part, ['MeshType'] = type}}}) end
+local generatedParts = {}
+task.wait(0.1)
+-- Copy Lighting HD ADMIN commands
+local hdSignals = game:GetService('ReplicatedStorage'):FindFirstChild('HDAdminClient') and game:GetService('ReplicatedStorage').HDAdminClient:FindFirstChild('Signals')
+local hdRemote = hdSignals and hdSignals:FindFirstChild('RequestCommand')
+if hdRemote then
+    pcall(function() hdRemote:InvokeServer(';time 14.00') end)
+    pcall(function() hdRemote:InvokeServer(';fog 100000') end)
+    pcall(function() hdRemote:InvokeServer(';fogcolor 192 192 192') end)
+end
+function SetupPart(idx, partType, cf, size, name, color, mat, trans, refl, coll, anch)
+    generatedParts[idx] = CreatePart(partType, cf, workspace)
+    Resize(generatedParts[idx], size, cf)
+    SetName(generatedParts[idx], name)
+    Color(generatedParts[idx], color)
+    Setmate(generatedParts[idx], mat)
+    SetTrans(generatedParts[idx], trans)
+    reflect(generatedParts[idx], refl)
+    SetCollision(generatedParts[idx], coll)
+    SetAnchor(anch, generatedParts[idx])
+end
+task.wait(0.1)
+SetupPart(1, "Normal", CFrame.new(13.753, 51.500, -8514.169, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(56.000, 1.000, 171.000), "Part", Color3.new(0.635, 0.631, 0.643), Enum.Material.Concrete, 0.000, 0.000, true, true)
+SetupPart(2, "Normal", CFrame.new(-65.247, 51.500, -8514.169, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(56.000, 1.000, 171.000), "Part", Color3.new(0.635, 0.631, 0.643), Enum.Material.Concrete, 0.000, 0.000, true, true)
+SetupPart(3, "Normal", CFrame.new(-14.818, 61.000, -8514.169, 0.707, -0.707, 0.000, 0.707, 0.707, 0.000, 0.000, 0.000, 1.000), Vector3.new(3.000, 30.000, 171.000), "Part", Color3.new(0.635, 0.631, 0.643), Enum.Material.Concrete, 0.000, 0.000, true, true)
+SetupPart(4, "Normal", CFrame.new(-34.818, 61.000, -8514.169, 0.707, 0.707, 0.000, -0.707, 0.707, 0.000, 0.000, 0.000, 1.000), Vector3.new(3.000, 30.000, 171.000), "Part", Color3.new(0.635, 0.631, 0.643), Enum.Material.Concrete, 0.000, 0.000, true, true)
+SetupPart(5, "Normal", CFrame.new(-2.051, 63.500, -8506.843, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(4.000, 24.000, 40.000), "Part", Color3.new(0.639, 0.635, 0.647), Enum.Material.Plastic, 0.000, 0.000, true, true)
+SetupPart(6, "Normal", CFrame.new(-48.051, 63.500, -8506.843, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(4.000, 24.000, 40.000), "Part", Color3.new(0.639, 0.635, 0.647), Enum.Material.Plastic, 0.000, 0.000, true, true)
+SetupPart(7, "Normal", CFrame.new(-26.051, 75.000, -8506.843, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(48.000, 1.000, 40.000), "Part", Color3.new(0.639, 0.635, 0.647), Enum.Material.Plastic, 0.000, 0.000, true, true)
+SetupPart(8, "Normal", CFrame.new(-48.051, 75.000, -8506.843, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(4.000, 1.000, 40.000), "Part", Color3.new(0.639, 0.635, 0.647), Enum.Material.Plastic, 0.000, 0.000, true, true)
+SetupPart(9, "Normal", CFrame.new(-13.404, 62.414, -8506.669, 0.707, -0.707, 0.000, 0.707, 0.707, 0.000, 0.000, 0.000, 1.000), Vector3.new(7.000, 30.000, 40.000), "Part", Color3.new(0.635, 0.631, 0.643), Enum.Material.Concrete, 0.000, 0.000, true, true)
+SetupPart(10, "Normal", CFrame.new(-36.404, 62.414, -8506.669, -0.707, -0.707, 0.000, 0.707, -0.707, 0.000, 0.000, 0.000, 1.000), Vector3.new(7.000, 30.000, 40.000), "Part", Color3.new(0.635, 0.631, 0.643), Enum.Material.Concrete, 0.000, 0.000, true, true)
+SetupPart(11, "Normal", CFrame.new(-8.100, 67.717, -8506.669, 0.707, 0.707, 0.000, -0.707, 0.707, 0.000, 0.000, 0.000, 1.000), Vector3.new(7.000, 15.000, 40.000), "Part", Color3.new(0.635, 0.631, 0.643), Enum.Material.Concrete, 0.000, 0.000, true, true)
+SetupPart(12, "Normal", CFrame.new(-42.100, 67.717, -8506.669, 0.707, -0.707, 0.000, 0.707, 0.707, 0.000, 0.000, 0.000, 1.000), Vector3.new(7.000, 15.000, 40.000), "Part", Color3.new(0.635, 0.631, 0.643), Enum.Material.Concrete, 0.000, 0.000, true, true)
+SetupPart(13, "Normal", CFrame.new(-25.600, 67.717, -8506.669, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(44.000, 15.000, 40.000), "Part", Color3.new(0.635, 0.631, 0.643), Enum.Material.Concrete, 0.000, 0.000, true, true)
+SetupPart(14, "Normal", CFrame.new(-25.397, 75.000, -8506.789, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(35.000, 8.000, 37.000), "Part", Color3.new(0.106, 0.165, 0.208), Enum.Material.Plastic, 0.000, 0.000, true, true)
+AddMesh(generatedParts[14])
+task.wait(0.15)
+SetMeshtype(generatedParts[14], Enum.MeshType.Head)
+MeshResize(generatedParts[14], Vector3.new(1.000, 1.000, 1.000))
+vect(generatedParts[14], Vector3.new(0.000, 0.000, 0.000))
+SetupPart(15, "Normal", CFrame.new(-25.397, 75.000, -8506.789, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(31.000, 32.000, 31.000), "Part", Color3.new(0.106, 0.165, 0.208), Enum.Material.Plastic, 0.000, 0.000, true, true)
+AddMesh(generatedParts[15])
+task.wait(0.15)
+SetMeshtype(generatedParts[15], Enum.MeshType.Sphere)
+MeshResize(generatedParts[15], Vector3.new(1.000, 1.000, 1.000))
+vect(generatedParts[15], Vector3.new(0.000, 0.000, 0.000))
+SetupPart(16, "Normal", CFrame.new(-25.897, 84.000, -8506.789, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(6.000, 50.000, 5.000), "Part", Color3.new(1.000, 1.000, 0.000), Enum.Material.Plastic, 0.000, 0.000, true, true)
+AddMesh(generatedParts[16])
+task.wait(0.15)
+SetMeshtype(generatedParts[16], Enum.MeshType.Sphere)
+MeshResize(generatedParts[16], Vector3.new(1.000, 1.000, 1.000))
+vect(generatedParts[16], Vector3.new(0.000, 0.000, 0.000))
+SetupPart(17, "Normal", CFrame.new(-25.897, 98.500, -8506.789, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000), Vector3.new(6.000, 1.000, 5.000), "Part", Color3.new(1.000, 1.000, 0.000), Enum.Material.Plastic, 0.000, 0.000, true, true)
+AddMesh(generatedParts[17])
+task.wait(0.15)
+SetMeshtype(generatedParts[17], Enum.MeshType.Sphere)
+MeshResize(generatedParts[17], Vector3.new(1.000, 1.000, 1.000))
+vect(generatedParts[17], Vector3.new(0.000, 0.000, 0.000))
+if root then root.Anchored = false end
